@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"{shown(r['id'])}: unparseable reply, handle it by hand")
                 continue
             entry_id, flags = store.add(r["id"], r["text"], entry)
-            print(f"#{entry_id} {shown(r['id'])}: {'FLAGGED ' + '; '.join(flags) if flags else 'checks passed'}")
+            print(f"#{entry_id} {shown(r['id'])}: {'FLAGGED ' + '; '.join(map(shown, flags)) if flags else 'checks passed'}")
     elif a.cmd == "list":
         for r in store_type(a.db).rows("pending"):
             e = store_type.schema.model_validate_json(r["entry"])
@@ -113,5 +113,5 @@ def main(argv: list[str] | None = None) -> None:
             fixed = store_type.schema.model_validate_json(Path(a.entry).read_text(encoding="utf-8-sig")) if a.cmd == "correct" else None
             store_type(a.db).decide(a.id, status, fixed, getattr(a, "force", False))
         except ValueError as err:
-            raise SystemExit(f"error: {err}")
+            raise SystemExit(f"error: {shown(err)}")
         print(f"#{a.id} {status}")
