@@ -1,0 +1,6 @@
+# Separate environment: needs Python 3.11+ and a GPU build of PyTorch.
+# Versions current on 2026-12-27; this combination was not run here.
+trl==1.20.0
+peft==0.22.0
+transformers==5.27.1
+datasets==5.2.0
