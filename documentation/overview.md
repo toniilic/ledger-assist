@@ -14,4 +14,3 @@ Next:
 
 - Run `eval` with the model you plan to use and compare it with the README table.
 - Check a host's data terms before any real client document.
-- Fill the repository link into the article.
