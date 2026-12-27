@@ -23,7 +23,7 @@ LABELLED_IBAN = re.compile(
     r"|[a-z]{2}\d{2}[ -]?[a-z0-9]{4}(?:[ -]?(?=[a-z]*\d)[a-z0-9]{4}){1,6}(?:[ -]?(?=[a-z]*\d)[a-z0-9]{1,3}\b)?)"
 )
 LABELLED_TAX_ID = re.compile(
-    r"(\b(?:VAT|Tax|TIN|EIN|OIB|UID|USt)[\w-]*(?P<id>[ ](?:ID|No|number|reg))*[.:# ]+)"
+    r"(\b(?:VAT|Tax|TIN|EIN|OIB|UID|USt)[\w-]*(?P<id>[ .]{1,3}(?:ID(?:entification)?|No|number|reg(?:istration)?)\b)*[.:# ]+)"
     r"(?!\d{4}-\d\d-\d\d\b)"
     # Digits split by spaces or dots only count after "ID", "No": otherwise "VAT 12400.08" is an amount.
     r"(?(id)[A-Z]{0,4}[ -]?\d(?:[\dA-Z-]{6,}|(?:[ .-]?\d){6,}[A-Z]?)|[A-Z]{0,3}[ ]?\d[\dA-Z-]{6,})"

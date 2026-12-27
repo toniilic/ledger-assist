@@ -1,6 +1,6 @@
 # ledger-assist
 
-Status on 2026-12-27: example code, 94 tests pass offline with a fake model. One small local model (Qwen3-4B, not DeepSeek) was measured on the 20 easy synthetic invoices: 3 of 20 exact postings without examples, 10 of 20 with five. No training run yet. Not deployed.
+Status on 2026-12-27: example code, 102 tests pass offline with a fake model. One small local model (Qwen3-4B, not DeepSeek) was measured on the 20 easy synthetic invoices: 3 of 20 exact postings without examples, 10 of 20 with five. No training run yet. Not deployed.
 
 ```mermaid
 flowchart LR

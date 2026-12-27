@@ -13,6 +13,12 @@ from .store import Store
 from .triage import TRIAGE_PROMPT, Triage, TriageStore
 
 
+def shown(value) -> str:
+    """Model output and file contents must not reach the terminal as control codes."""
+    text = str(value)
+    return text if text.isprintable() else repr(text)
+
+
 def read_rows(path: str) -> list[dict]:
     text = Path(path).read_text(encoding="utf-8-sig")  # Windows tools may write a BOM
     if path.endswith(".jsonl"):
@@ -76,22 +82,22 @@ def main(argv: list[str] | None = None) -> None:
             try:
                 entry = chain.invoke(r["text"])
             except OutputParserException:
-                print(f"{r['id']}: unparseable reply, handle it by hand")
+                print(f"{shown(r['id'])}: unparseable reply, handle it by hand")
                 continue
             entry_id, flags = store.add(r["id"], r["text"], entry)
-            print(f"#{entry_id} {r['id']}: {'FLAGGED ' + '; '.join(flags) if flags else 'checks passed'}")
+            print(f"#{entry_id} {shown(r['id'])}: {'FLAGGED ' + '; '.join(flags) if flags else 'checks passed'}")
     elif a.cmd == "list":
         for r in store_type(a.db).rows("pending"):
             e = store_type.schema.model_validate_json(r["entry"])
             if a.messages:
-                print(f"#{r['id']} {r['source']} {e.category}  due {e.due_date or '-'}")
+                print(f"#{r['id']} {shown(r['source'])} {e.category}  due {e.due_date or '-'}")
                 print(f"    missing: {e.missing_items}\n    draft, not sent: {e.draft_reply!r}")
             else:
                 print(f"#{r['id']} {e.supplier!r} {e.invoice_number!r} {e.gross} {e.currency}")
                 for x in e.lines:
-                    print(f"    {x.account}  debit {x.debit:>10}  credit {x.credit:>10}")
+                    print(f"    {shown(x.account)}  debit {x.debit:>10}  credit {x.credit:>10}")
             for flag in json.loads(r["flags"]):
-                print(f"    ! {flag}")
+                print(f"    ! {shown(flag)}")
     elif a.cmd == "export":
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         if a.gold:

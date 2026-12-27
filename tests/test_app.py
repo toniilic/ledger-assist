@@ -296,3 +296,25 @@ def test_request_timeout_comes_from_the_environment(monkeypatch, value, seconds)
         monkeypatch.setenv(name, "http://localhost/v1")
     monkeypatch.setenv("LLM_TIMEOUT", value)
     assert llm_from_env().request_timeout == seconds
+
+
+@pytest.mark.parametrize("label", ["VAT Reg. No.", "Tax identification number:", "VAT registration no", "Tax ID No."])
+def test_redaction_long_tax_labels(label):
+    assert "12345678901" not in redact(f"{label} 12345678901")
+
+
+@pytest.mark.parametrize("link", ["see firma.hr/uplata", "see pay.example.xyz", "ftp://files/x"])
+def test_link_flag_any_domain(link):
+    result = Triage(category="other", due_date=None, missing_items=[], draft_reply=link)
+    assert "draft contains a link, IBAN or contact detail" in check(result, "hello")
+
+
+def test_list_escapes_control_characters(tmp_path, capsys):
+    entry = {"supplier": "A", "invoice_number": "1", "invoice_date": "2026-01-01", "currency": "EUR",
+             "net": "1.00", "vat_rate": "0", "vat": "0.00", "gross": "1.00",
+             "lines": [{"account": "4010\x1b[2J", "debit": "1.00", "credit": "0.00"},
+                       {"account": "2200", "debit": "0.00", "credit": "1.00"}]}
+    db = str(tmp_path / "r.db")
+    Store(db).add("s\x1b[2J", "A 1", JournalEntry.model_validate(entry))
+    main(["--db", db, "list"])
+    assert "\x1b" not in capsys.readouterr().out

@@ -44,7 +44,7 @@ DAY_MONTH = re.compile(rf"\b(?:{_DAY}\.?(?:\s+of)?\s+(?=[A-Z])(?i:{_NAMES})\b|(?
 _NUM = r"\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+(?:[.,]\d\d?)?(?![\d.,]*\d)|\d[\d.,]*"
 MONEY = re.compile(
     rf"(?:EUR|USD|GBP|CHF|[€$£])\s?({_NUM})|({_NUM})\s?(?:EUR|USD|GBP|CHF|[€$£])|(\d[\d.,]*[.,]\d\d)\b", re.IGNORECASE)
-LINK = re.compile(r"https?://|www\.|\b[\w-]+\.(?:com|net|org|info|eu|io|co)\b", re.IGNORECASE)
+LINK = re.compile(r"://|www\.|\b[\w-]+\.[a-z]{2,}\b", re.IGNORECASE)
 
 
 def _dates(text: str) -> set[date]:
